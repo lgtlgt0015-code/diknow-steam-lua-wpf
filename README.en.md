@@ -24,6 +24,8 @@ A personal, customized build of a Steam Lua library manager, derived from [Fluen
 - App updates are read only from this repository's Releases
 - Settings, cache and logs live under `%LOCALAPPDATA%\diknow-steam-lua`
 - Auto-update tolerates a renamed EXE (e.g. `xxx(3).exe`, `xxx - copy.exe`)
+- Absorbed upstream 1.5.6's Steam-link batch import and family-share simultaneous-play management
+- Chinese game name search uses the public Chinese catalog with a Steam Store fallback; the kernel status in the sidebar follows the actual Steam path/process; extension install state is read live from the deployed folder and CEF preference files
 
 ## Preview
 
@@ -51,6 +53,7 @@ A personal, customized build of a Steam Lua library manager, derived from [Fluen
 #### Library Management
 - Auto-reads imported games and shows cover art and localized names (three switchable layouts)
 - Search and import new games by AppID or game name
+- Batch import from Steam links: paste multiple links in the "Link import" window, or drag links onto the import page
 - Check DLC import status for the current game's manifest, with one-click DLC completion
 - Quickly disable or enable a game's Lua manifest without deleting it
 - Pin a game's manifest to the latest or currently installed version
@@ -68,6 +71,10 @@ A personal, customized build of a Steam Lua library manager, derived from [Fluen
 - Customizable scan location for Lua manifest files
 - Broadcast real play status to friends for Lua-imported games
 - Hot-switch the upstream manifest source used by the kernel
+
+#### Family Share
+- Reads and writes the `[family_share]` section of the kernel's `opensteamtool.toml` to manage which games are not reported while running, so they do not take up a family-share slot
+- Games accessible to the current account are split into "enabled" and "disabled" tabs with search, sorting and incremental loading
 
 #### Steam
 - Quick launch and restart Steam

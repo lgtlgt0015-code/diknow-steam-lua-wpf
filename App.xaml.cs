@@ -819,6 +819,7 @@ public partial class App : Application
         services.AddTransient<AuthorizationViewModel>();
         services.AddTransient<CloudSaveViewModel>();
         services.AddTransient<OnlineFixViewModel>();
+        services.AddTransient<FamilyShareViewModel>();
         services.AddTransient<CrackToolViewModel>();
         services.AddTransient<MainWindow>();
     }

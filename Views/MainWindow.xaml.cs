@@ -25,7 +25,7 @@ namespace SteamLuaManager.Views;
 
 public partial class MainWindow : Window
 {
-    private readonly string[] _navOrder = ["Home", "ScriptDownload", "Authorization", "Trainer", "Achievement", "CloudSave", "OnlineFix", "CrackTool", "Settings", "About"];
+    private readonly string[] _navOrder = ["Home", "ScriptDownload", "Authorization", "Trainer", "Achievement", "CloudSave", "OnlineFix", "CrackTool", "FamilyShare", "Settings", "About"];
     private string _prevTag = "Home";
 
     /// <summary>当前页面 tag，供全局操作日志标注上下文。</summary>
@@ -41,6 +41,7 @@ public partial class MainWindow : Window
     private readonly AuthorizationViewModel _authorizationViewModel;
     private readonly CloudSaveViewModel _cloudSaveViewModel;
     private readonly OnlineFixViewModel _onlineFixViewModel;
+    private readonly FamilyShareViewModel _familyShareViewModel;
     private readonly CrackToolViewModel _crackToolViewModel;
     private readonly HomeView _homeView;
     private readonly SettingsView _settingsView;
@@ -50,6 +51,7 @@ public partial class MainWindow : Window
     private readonly AuthorizationView _authorizationView;
     private readonly CloudSaveView _cloudSaveView;
     private readonly OnlineFixView _onlineFixView;
+    private readonly FamilyShareView _familyShareView;
     private readonly CrackToolView _crackToolView;
     private readonly AboutView _aboutView;
     private readonly IOpenSteamToolService _openSteamToolService;
@@ -71,7 +73,7 @@ public partial class MainWindow : Window
     private const double MinPaneLength = 105;
     private const double PaneChromeWidth = 80;
 
-    public MainWindow(MainViewModel viewModel, SettingsViewModel settingsViewModel, ScriptDownloadViewModel scriptDownloadViewModel, TrainerViewModel trainerViewModel, AchievementViewModel achievementViewModel, AuthorizationViewModel authorizationViewModel, CloudSaveViewModel cloudSaveViewModel, OnlineFixViewModel onlineFixViewModel, CrackToolViewModel crackToolViewModel, ISettingsService settingsService, ISteamPathService steamPathService, IOpenSteamToolService openSteamToolService)
+    public MainWindow(MainViewModel viewModel, SettingsViewModel settingsViewModel, ScriptDownloadViewModel scriptDownloadViewModel, TrainerViewModel trainerViewModel, AchievementViewModel achievementViewModel, AuthorizationViewModel authorizationViewModel, CloudSaveViewModel cloudSaveViewModel, OnlineFixViewModel onlineFixViewModel, FamilyShareViewModel familyShareViewModel, CrackToolViewModel crackToolViewModel, ISettingsService settingsService, ISteamPathService steamPathService, IOpenSteamToolService openSteamToolService)
     {
         InitializeComponent();
         CurrentPage = "Home";
@@ -86,6 +88,7 @@ public partial class MainWindow : Window
         _authorizationViewModel = authorizationViewModel;
         _cloudSaveViewModel = cloudSaveViewModel;
         _onlineFixViewModel = onlineFixViewModel;
+        _familyShareViewModel = familyShareViewModel;
         _crackToolViewModel = crackToolViewModel;
         _settingsService = settingsService;
         _steamPathService = steamPathService;
@@ -104,6 +107,7 @@ public partial class MainWindow : Window
         _authorizationView = new AuthorizationView { DataContext = authorizationViewModel };
         _cloudSaveView = new CloudSaveView { DataContext = cloudSaveViewModel };
         _onlineFixView = new OnlineFixView { DataContext = onlineFixViewModel };
+        _familyShareView = new FamilyShareView { DataContext = familyShareViewModel };
         _crackToolView = new CrackToolView { DataContext = crackToolViewModel };
         _aboutView = new AboutView();
         ContentTransition.Content = _homeView;
@@ -175,6 +179,7 @@ public partial class MainWindow : Window
                     "CloudSave" => CloudSaveItem,
                     "OnlineFix" => OnlineFixItem,
                     "CrackTool" => CrackToolItem,
+                    "FamilyShare" => FamilyShareItem,
                     "Settings" => SettingsItem,
                     "About" => AboutItem,
                     _ => null
@@ -243,6 +248,7 @@ public partial class MainWindow : Window
         DisposeIfNeeded(_authorizationViewModel);
         DisposeIfNeeded(_cloudSaveViewModel);
         DisposeIfNeeded(_onlineFixViewModel);
+        DisposeIfNeeded(_familyShareViewModel);
         DisposeIfNeeded(_crackToolViewModel);
     }
 
@@ -626,6 +632,7 @@ public partial class MainWindow : Window
         {
             // 先取消在飞的入库任务再清 UI，否则后台继续跑但进度无处显示
             _scriptDownloadViewModel.CancelDownload();
+            _scriptDownloadViewModel.CancelBatchImport();
             _scriptDownloadViewModel.LogLines.Clear();
             _scriptDownloadViewModel.SearchResults.Clear();
             _scriptDownloadViewModel.ResetSearchState();
@@ -684,6 +691,7 @@ public partial class MainWindow : Window
             "Authorization" => _authorizationView,
             "CloudSave" => _cloudSaveView,
             "OnlineFix" => _onlineFixView,
+            "FamilyShare" => _familyShareView,
             "CrackTool" => _crackToolView,
             "About" => _aboutView,
             _ => null
