@@ -24,7 +24,7 @@ public partial class BridgeGuideWindow : Window
 
     private readonly IBridgeServiceManager _bridgeManager;
     private readonly IExtensionStateService _extensionState;
-    private readonly string _extensionDir;
+    private string _extensionDir;
 
     public BridgeGuideWindow(IBridgeServiceManager bridgeManager, IExtensionStateService extensionState)
     {
@@ -304,6 +304,13 @@ public partial class BridgeGuideWindow : Window
 
     private void RefreshStatus()
     {
+        var extensionDir = _bridgeManager.GetExtensionDirectory() ?? string.Empty;
+        if (!string.Equals(_extensionDir, extensionDir, StringComparison.OrdinalIgnoreCase))
+        {
+            _extensionDir = extensionDir;
+            BuildSteps();
+        }
+
         // 桥接进程
         var bridgeRunning = _bridgeManager.IsRunning;
         var bridgeDeployed = _bridgeManager.IsDeployed;

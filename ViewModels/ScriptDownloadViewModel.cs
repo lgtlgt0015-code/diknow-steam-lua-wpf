@@ -447,16 +447,17 @@ public partial class ScriptDownloadViewModel : ObservableObject, IDisposable
 
     private async Task SearchByNameAsync(string name, CancellationToken ct)
     {
-        // Heybox results contain Chinese names, so only use them in Chinese mode.
-        var heiHe = LocalizationService.Instance.CurrentLanguage == "zh"
-            ? await XiaoHeiHeService.SearchByNameAsync(name, ct) : new List<HeiHeGame>();
-        if (heiHe.Count > 0)
+        List<HeiHeGame> localized = LocalizationService.Instance.CurrentLanguage == "zh"
+            ? await SteamDbKeylolService.SearchByNameAsync(_httpClientProvider, name, ct) : [];
+        if (localized.Count > 0)
         {
-            var heiCount = Math.Min(heiHe.Count, 10);
-            for (var i = 0; i < heiCount; i++)
-                SearchResults.Add(new FoundGame(heiHe[i].AppId, heiHe[i].Name, heiHe[i].CoverUrl, heiHe[i].CoverCandidates, heiHe[i].ReleaseDate));
-            AddLog(L.Get("Ruku_MatchCount", heiCount));
-            StatusMessage = L.Get("Ruku_MatchCount", heiCount);
+            foreach (var game in localized)
+            {
+                var covers = CoverCandidates(game.AppId, game.CoverUrl);
+                SearchResults.Add(new FoundGame(game.AppId, game.Name, covers.FirstOrDefault() ?? "", covers, game.ReleaseDate));
+            }
+            AddLog(L.Get("Ruku_MatchCount", localized.Count));
+            StatusMessage = L.Get("Ruku_MatchCount", localized.Count);
             return;
         }
 

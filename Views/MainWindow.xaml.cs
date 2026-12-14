@@ -110,6 +110,7 @@ public partial class MainWindow : Window
         BuildSteamMenu();
 
         settingsViewModel.PropertyChanged += SettingsViewModel_PropertyChanged;
+        Activated += (_, _) => RefreshTitle();
         Closed += MainWindow_Closed;
         // 标题与 FAB 菜单只在窗口构建时求值一次，切语言需重新生成才不会残留旧语言
         LocalizationService.Instance.PropertyChanged += OnLocalizationChanged;
@@ -205,6 +206,9 @@ public partial class MainWindow : Window
         if (sender is not SettingsViewModel svm) return;
         switch (e.PropertyName)
         {
+            case nameof(SettingsViewModel.SteamPath):
+                Dispatcher.BeginInvoke(new Action(RefreshTitle), DispatcherPriority.Background);
+                break;
             case nameof(SettingsViewModel.SelectedBackdrop):
                 UpdateBackdrop(svm.SelectedBackdrop);
                 break;
@@ -291,14 +295,55 @@ public partial class MainWindow : Window
 
     private void RefreshTitle()
     {
-        var status = _steamPathService.DetectSteamToolType() switch
+        Title = L.Get("Main_TitleFormat", GetKernelDisplayStatus());
+    }
+
+    private string GetKernelDisplayStatus()
+    {
+        var steamPath = _steamPathService.GetCustomPath();
+        if (string.IsNullOrWhiteSpace(steamPath))
+            steamPath = GetRunningSteamDirectory() ?? _steamPathService.DetectSteamPath();
+
+        if (!string.IsNullOrWhiteSpace(steamPath))
         {
-            SteamToolType.OpenSteamTool => L.Get("Home_KernelOST"),
+            if (File.Exists(Path.Combine(steamPath, "OpenSteamTool.dll")))
+                return L.Get("Home_KernelOSTInstalled");
+            if (File.Exists(Path.Combine(steamPath, "OpenSteamTool.dll.off")))
+                return L.Get("Home_KernelOSTDisabled");
+        }
+
+        return _steamPathService.DetectSteamToolType() switch
+        {
             SteamToolType.SteamTools => L.Get("Home_KernelMismatch", nameof(SteamToolType.SteamTools)),
             SteamToolType.GreenLuma => L.Get("Home_KernelMismatch", nameof(SteamToolType.GreenLuma)),
             _ => L.Get("Home_KernelMissing")
         };
-        Title = L.Get("Main_TitleFormat", status);
+    }
+
+    private static string? GetRunningSteamDirectory()
+    {
+        var processes = Process.GetProcessesByName("steam");
+        try
+        {
+            foreach (var process in processes)
+            {
+                try
+                {
+                    var path = process.MainModule?.FileName;
+                    if (!string.IsNullOrEmpty(path)) return Path.GetDirectoryName(path);
+                }
+                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException)
+                {
+                    // Steam 可能在检测时退出，或以更高权限运行。
+                }
+            }
+            return null;
+        }
+        finally
+        {
+            foreach (var process in processes)
+                process.Dispose();
+        }
     }
 
     // 菜单项文本由 record 固化，切语言时整体重建 ItemsSource 才能替换为新语言
@@ -368,7 +413,7 @@ public partial class MainWindow : Window
         _settingsViewModel.SelectedBackdrop = settings.SelectedBackdrop;
         FabCanvas.Visibility = settings.IsFabVisible ? Visibility.Visible : Visibility.Collapsed;
 
-        var kernelStatus = _viewModel.OpenSteamToolStatus;
+        var kernelStatus = GetKernelDisplayStatus();
         if (kernelStatus == L.Get("Home_KernelMissing"))
         {
             await ShowModernDialogAsync(
@@ -923,6 +968,7 @@ public partial class MainWindow : Window
     {
         var win = new OpenSteamToolWindow(_openSteamToolService, _steamPathService) { Owner = this };
         win.ShowDialog();
+        RefreshTitle();
     }
 
     // ========== Steam 账号切换 ==========

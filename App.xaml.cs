@@ -165,6 +165,7 @@ public partial class App : Application
 
         LocalizationService.Instance.SetLanguage(settings.Language);
         LogService.SetEnabled(settings.EnableLogging);
+        PromptForDesktopRuntime();
         try
         {
             // 新版首次启动打扫更新残留（备份目录、暂存目录、临时包），静默失败
@@ -252,6 +253,25 @@ public partial class App : Application
         });
 
         base.OnStartup(e);
+    }
+
+    private static void PromptForDesktopRuntime()
+    {
+        if (DesktopRuntimeStatus.IsInstalled()) return;
+        var answer = System.Windows.MessageBox.Show(
+            L.Get("App_DesktopRuntimeMissing"), L.Get("App_DesktopRuntimeTitle"),
+            MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.No);
+        if (answer != MessageBoxResult.Yes) return;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(DesktopRuntimeStatus.DownloadUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            LogService.Warn(L.Get("LogCat_System"), ex.Message);
+            System.Windows.MessageBox.Show(DesktopRuntimeStatus.DownloadUrl, L.Get("App_DesktopRuntimeTitle"));
+        }
     }
 
     // 主窗口标题带内核状态后缀（"标题 - 状态"），精确匹配拿不到窗口；
